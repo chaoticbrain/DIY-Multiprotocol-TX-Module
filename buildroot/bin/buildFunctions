@@ -46,7 +46,13 @@ buildMulti() {
     # every arduino-cli version, unlike the board package's do_version (it needs the preproc file
     # that arduino-cli 0.33 and later don't write). STM32 only for now: AVR is untested.
     if [[ "$BOARD" =~ ":STM32F1:" ]]; then
-        python3 "${GITHUB_WORKSPACE}/buildroot/bin/multi_sign.py" "${GITHUB_WORKSPACE}/build/Multiprotocol.ino.elf" "${GITHUB_WORKSPACE}/build/Multiprotocol.ino.bin"
+        # The board's own objcopy, unless OBJCOPY is already set
+        local objcopy=$OBJCOPY
+        if [ -z "$objcopy" ]; then
+            local props=$(arduino-cli compile --show-properties -b $BOARD ${GITHUB_WORKSPACE}/Multiprotocol/Multiprotocol.ino)
+            objcopy=$(sed -n 's/^compiler\.path=//p' <<< "$props")$(sed -n 's/^compiler\.elf2hex\.cmd=//p' <<< "$props")
+        fi
+        OBJCOPY=$objcopy bash "${GITHUB_WORKSPACE}/buildroot/bin/multi_sign" "${GITHUB_WORKSPACE}/build/Multiprotocol.ino.elf" "${GITHUB_WORKSPACE}/build/Multiprotocol.ino.bin"
         return $?
     fi
 }

@@ -41,8 +41,14 @@ buildMulti() {
     echo ::endgroup::
     BUILDCMD="arduino-cli compile -b $BOARD ${GITHUB_WORKSPACE}/Multiprotocol/Multiprotocol.ino --build-path ${GITHUB_WORKSPACE}/build/";
     echo $BUILDCMD;
-    $BUILDCMD
-    return $?
+    $BUILDCMD || return $?
+    # Sign the .bin from the signature embedded in the .elf (Binary_Signature.ino): works with
+    # every arduino-cli version, unlike the board package's do_version (it needs the preproc file
+    # that arduino-cli 0.33 and later don't write). STM32 only for now: AVR is untested.
+    if [[ "$BOARD" =~ ":STM32F1:" ]]; then
+        python3 "${GITHUB_WORKSPACE}/buildroot/bin/multi_sign.py" "${GITHUB_WORKSPACE}/build/Multiprotocol.ino.elf" "${GITHUB_WORKSPACE}/build/Multiprotocol.ino.bin"
+        return $?
+    fi
 }
 
 buildProtocol() {

@@ -99,21 +99,28 @@ RTAE	          22	          10110
 RTEA	          23	          10111
 */
  
-// Set the flags for detecting and writing the firmware signature
+// Set the flags for detecting and writing the firmware signature.
+// Each option sets both its firmwareFlag_ variable, which the board package's do_version tool greps
+// from the pre-processor output, and its MULTI_SIG_ value for the embedded signature further down.
 #if defined (CHECK_FOR_BOOTLOADER)
     bool firmwareFlag_CHECK_FOR_BOOTLOADER = true;
+    #define MULTI_SIG_CHECK_FOR_BOOTLOADER 1
 #endif
 #if defined (INVERT_TELEMETRY)
     bool firmwareFlag_INVERT_TELEMETRY = true;
+    #define MULTI_SIG_INVERT_TELEMETRY 1
 #endif
 #if defined (MULTI_STATUS)
     bool firmwareFlag_MULTI_STATUS = true;
+    #define MULTI_SIG_MULTI_STATUS 1
 #endif
 #if defined (MULTI_TELEMETRY)
     bool firmwareFlag_MULTI_TELEMETRY = true;
+    #define MULTI_SIG_MULTI_TELEMETRY 1
 #endif
 #if defined (DEBUG_SERIAL)
     bool firmwareFlag_DEBUG_SERIAL = true;
+    #define MULTI_SIG_DEBUG_SERIAL 1
 #endif
 
 // STM32 Module sub-type flags
@@ -122,99 +129,112 @@ RTEA	          23	          10111
 #endif
 #if defined (MCU_STM32F103C8)
     bool firmwareFlag_MCU_STM32F103C8 = true;
+    #define MULTI_SIG_SUB_TYPE 1
 #endif
 #if defined (MULTI_5IN1_INTERNAL)
     bool firmwareFlag_MULTI_5IN1_INTERNAL = true;
+    #if defined (MCU_STM32F103CB)
+        #define MULTI_SIG_SUB_TYPE 2
+    #endif
 #endif
 
 // Channel order flags
 #if defined (AETR)
     bool firmwareFlag_ChannelOrder_AETR = true;
+    #define MULTI_SIG_CHANNEL_ORDER 0
 #endif
 #if defined (AERT)
     bool firmwareFlag_ChannelOrder_AERT = true;
+    #define MULTI_SIG_CHANNEL_ORDER 1
 #endif
 #if defined (ARET)
     bool firmwareFlag_ChannelOrder_ARET = true;
+    #define MULTI_SIG_CHANNEL_ORDER 2
 #endif
 #if defined (ARTE)
     bool firmwareFlag_ChannelOrder_ARTE = true;
+    #define MULTI_SIG_CHANNEL_ORDER 3
 #endif
 #if defined (ATRE)
     bool firmwareFlag_ChannelOrder_ATRE = true;
+    #define MULTI_SIG_CHANNEL_ORDER 4
 #endif
 #if defined (ATER)
     bool firmwareFlag_ChannelOrder_ATER = true;
+    #define MULTI_SIG_CHANNEL_ORDER 5
 #endif
 #if defined (EATR)
     bool firmwareFlag_ChannelOrder_EATR = true;
+    #define MULTI_SIG_CHANNEL_ORDER 6
 #endif
 #if defined (EART)
     bool firmwareFlag_ChannelOrder_EART = true;
+    #define MULTI_SIG_CHANNEL_ORDER 7
 #endif
 #if defined (ERAT)
     bool firmwareFlag_ChannelOrder_ERAT = true;
+    #define MULTI_SIG_CHANNEL_ORDER 8
 #endif
 #if defined (ERTA)
     bool firmwareFlag_ChannelOrder_ERTA = true;
+    #define MULTI_SIG_CHANNEL_ORDER 9
 #endif
 #if defined (ETRA)
     bool firmwareFlag_ChannelOrder_ETRA = true;
+    #define MULTI_SIG_CHANNEL_ORDER 10
 #endif
 #if defined (ETAR)
     bool firmwareFlag_ChannelOrder_ETAR = true;
+    #define MULTI_SIG_CHANNEL_ORDER 11
 #endif
 #if defined (TEAR)
     bool firmwareFlag_ChannelOrder_TEAR = true;
+    #define MULTI_SIG_CHANNEL_ORDER 12
 #endif
 #if defined (TERA)
     bool firmwareFlag_ChannelOrder_TERA = true;
+    #define MULTI_SIG_CHANNEL_ORDER 13
 #endif
 #if defined (TREA)
     bool firmwareFlag_ChannelOrder_TREA = true;
+    #define MULTI_SIG_CHANNEL_ORDER 14
 #endif
 #if defined (TRAE)
     bool firmwareFlag_ChannelOrder_TRAE = true;
+    #define MULTI_SIG_CHANNEL_ORDER 15
 #endif
 #if defined (TARE)
     bool firmwareFlag_ChannelOrder_TARE = true;
+    #define MULTI_SIG_CHANNEL_ORDER 16
 #endif
 #if defined (TAER)
     bool firmwareFlag_ChannelOrder_TAER = true;
+    #define MULTI_SIG_CHANNEL_ORDER 17
 #endif
 #if defined (RETA)
     bool firmwareFlag_ChannelOrder_RETA = true;
+    #define MULTI_SIG_CHANNEL_ORDER 18
 #endif
 #if defined (REAT)
     bool firmwareFlag_ChannelOrder_REAT = true;
+    #define MULTI_SIG_CHANNEL_ORDER 19
 #endif
 #if defined (RAET)
     bool firmwareFlag_ChannelOrder_RAET = true;
+    #define MULTI_SIG_CHANNEL_ORDER 20
 #endif
 #if defined (RATE)
     bool firmwareFlag_ChannelOrder_RATE = true;
+    #define MULTI_SIG_CHANNEL_ORDER 21
 #endif
 #if defined (RTAE)
     bool firmwareFlag_ChannelOrder_RTAE = true;
+    #define MULTI_SIG_CHANNEL_ORDER 22
 #endif
 #if defined (RTEA)
     bool firmwareFlag_ChannelOrder_RTEA = true;
+    #define MULTI_SIG_CHANNEL_ORDER 23
 #endif
-
-/*
-Embedded signature
-
-The same 24-character signature, built by the compiler from the same options as the flags above,
-so a build tool no longer has to read the pre-processor output (arduino-cli 0.33 and later,
-including Arduino IDE 2, don't write 'preproc/ctags_target_for_gcc_minus_e.cpp' any more).
-
-It's kept in its own non-allocated ELF section, ".multi_sig": it takes no flash, isn't part of
-the .bin made by objcopy, and --gc-sections leaves it alone. After objcopy, a build tool
-(buildroot/bin/multi_sign.py) reads it from the .elf and appends it to the .bin.
-
-The section name carries its own flags ("", no "a"), and the assembler comment character hides
-the flags the compiler adds after the name.
-*/
 
 // Module type: AVR 0, STM32 1, OrangeRX 2
 #if defined (STM32_BOARD)
@@ -225,59 +245,6 @@ the flags the compiler adds after the name.
     #define MULTI_SIG_MODULE_TYPE 0
 #endif
 
-// Channel order, 0-23 as in the table above, 31 when none is defined
-#if   defined (AETR)
-    #define MULTI_SIG_CHANNEL_ORDER 0
-#elif defined (AERT)
-    #define MULTI_SIG_CHANNEL_ORDER 1
-#elif defined (ARET)
-    #define MULTI_SIG_CHANNEL_ORDER 2
-#elif defined (ARTE)
-    #define MULTI_SIG_CHANNEL_ORDER 3
-#elif defined (ATRE)
-    #define MULTI_SIG_CHANNEL_ORDER 4
-#elif defined (ATER)
-    #define MULTI_SIG_CHANNEL_ORDER 5
-#elif defined (EATR)
-    #define MULTI_SIG_CHANNEL_ORDER 6
-#elif defined (EART)
-    #define MULTI_SIG_CHANNEL_ORDER 7
-#elif defined (ERAT)
-    #define MULTI_SIG_CHANNEL_ORDER 8
-#elif defined (ERTA)
-    #define MULTI_SIG_CHANNEL_ORDER 9
-#elif defined (ETRA)
-    #define MULTI_SIG_CHANNEL_ORDER 10
-#elif defined (ETAR)
-    #define MULTI_SIG_CHANNEL_ORDER 11
-#elif defined (TEAR)
-    #define MULTI_SIG_CHANNEL_ORDER 12
-#elif defined (TERA)
-    #define MULTI_SIG_CHANNEL_ORDER 13
-#elif defined (TREA)
-    #define MULTI_SIG_CHANNEL_ORDER 14
-#elif defined (TRAE)
-    #define MULTI_SIG_CHANNEL_ORDER 15
-#elif defined (TARE)
-    #define MULTI_SIG_CHANNEL_ORDER 16
-#elif defined (TAER)
-    #define MULTI_SIG_CHANNEL_ORDER 17
-#elif defined (RETA)
-    #define MULTI_SIG_CHANNEL_ORDER 18
-#elif defined (REAT)
-    #define MULTI_SIG_CHANNEL_ORDER 19
-#elif defined (RAET)
-    #define MULTI_SIG_CHANNEL_ORDER 20
-#elif defined (RATE)
-    #define MULTI_SIG_CHANNEL_ORDER 21
-#elif defined (RTAE)
-    #define MULTI_SIG_CHANNEL_ORDER 22
-#elif defined (RTEA)
-    #define MULTI_SIG_CHANNEL_ORDER 23
-#else
-    #define MULTI_SIG_CHANNEL_ORDER 31
-#endif
-
 // Bootloader support comes from the board selected in the IDE (its build.board)
 #if defined (ARDUINO_MULTI_STM32_WITH_BOOT) || defined (ARDUINO_MULTI_FLASH_FROM_TX)
     #define MULTI_SIG_BOOTLOADER 1
@@ -285,51 +252,52 @@ the flags the compiler adds after the name.
     #define MULTI_SIG_BOOTLOADER 0
 #endif
 
-// Module sub-type, STM32 only: F103CB 0, F103C8 1, T18 5-in-1 2
-#if defined (STM32_BOARD) && defined (MCU_STM32F103CB) && defined (MULTI_5IN1_INTERNAL)
-    #define MULTI_SIG_SUB_TYPE 2
-#elif defined (STM32_BOARD) && defined (MCU_STM32F103C8)
-    #define MULTI_SIG_SUB_TYPE 1
-#else
+// Defaults for the options that aren't set: off, sub-type 0 (STM32F103CB), channel order 31 (none)
+#ifndef MULTI_SIG_CHECK_FOR_BOOTLOADER
+    #define MULTI_SIG_CHECK_FOR_BOOTLOADER 0
+#endif
+#ifndef MULTI_SIG_INVERT_TELEMETRY
+    #define MULTI_SIG_INVERT_TELEMETRY 0
+#endif
+#ifndef MULTI_SIG_MULTI_STATUS
+    #define MULTI_SIG_MULTI_STATUS 0
+#endif
+#ifndef MULTI_SIG_MULTI_TELEMETRY
+    #define MULTI_SIG_MULTI_TELEMETRY 0
+#endif
+#ifndef MULTI_SIG_DEBUG_SERIAL
+    #define MULTI_SIG_DEBUG_SERIAL 0
+#endif
+#ifndef MULTI_SIG_SUB_TYPE
     #define MULTI_SIG_SUB_TYPE 0
 #endif
-
-#define MULTI_SIG_FLAGS ( (uint32_t)MULTI_SIG_MODULE_TYPE              \
-    | ((uint32_t)MULTI_SIG_CHANNEL_ORDER                        << 2)  \
-    | ((uint32_t)MULTI_SIG_BOOTLOADER                           << 7)  \
-    | ((uint32_t)firmwareFlag_is_defined_CHECK_FOR_BOOTLOADER   << 8)  \
-    | ((uint32_t)firmwareFlag_is_defined_INVERT_TELEMETRY       << 9)  \
-    | ((uint32_t)firmwareFlag_is_defined_MULTI_STATUS           << 10) \
-    | ((uint32_t)firmwareFlag_is_defined_MULTI_TELEMETRY        << 11) \
-    | ((uint32_t)firmwareFlag_is_defined_DEBUG_SERIAL           << 12) \
-    | ((uint32_t)MULTI_SIG_SUB_TYPE                             << 13) )
-
-#if defined (CHECK_FOR_BOOTLOADER)
-    #define firmwareFlag_is_defined_CHECK_FOR_BOOTLOADER 1
-#else
-    #define firmwareFlag_is_defined_CHECK_FOR_BOOTLOADER 0
-#endif
-#if defined (INVERT_TELEMETRY)
-    #define firmwareFlag_is_defined_INVERT_TELEMETRY 1
-#else
-    #define firmwareFlag_is_defined_INVERT_TELEMETRY 0
-#endif
-#if defined (MULTI_STATUS)
-    #define firmwareFlag_is_defined_MULTI_STATUS 1
-#else
-    #define firmwareFlag_is_defined_MULTI_STATUS 0
-#endif
-#if defined (MULTI_TELEMETRY)
-    #define firmwareFlag_is_defined_MULTI_TELEMETRY 1
-#else
-    #define firmwareFlag_is_defined_MULTI_TELEMETRY 0
-#endif
-#if defined (DEBUG_SERIAL)
-    #define firmwareFlag_is_defined_DEBUG_SERIAL 1
-#else
-    #define firmwareFlag_is_defined_DEBUG_SERIAL 0
+#ifndef MULTI_SIG_CHANNEL_ORDER
+    #define MULTI_SIG_CHANNEL_ORDER 31
 #endif
 
+/*
+Embedded signature
+
+The same 24-character signature, built by the compiler from the MULTI_SIG_ values above, so a build
+tool no longer has to read the pre-processor output (arduino-cli 0.33 and later, including Arduino
+IDE 2, don't write 'preproc/ctags_target_for_gcc_minus_e.cpp' any more).
+
+It's kept in its own non-allocated ELF section, ".multi_sig": it takes no flash, isn't part of
+the .bin made by objcopy, and --gc-sections leaves it alone. After objcopy, a build tool
+(buildroot/bin/multi_sign.py) reads it from the .elf and appends it to the .bin.
+
+The section name carries its own flags ("", no "a"), and the assembler comment character hides
+the flags the compiler adds after the name.
+*/
+#define MULTI_SIG_FLAGS ( (uint32_t)MULTI_SIG_MODULE_TYPE            \
+    | ((uint32_t)MULTI_SIG_CHANNEL_ORDER                      << 2)  \
+    | ((uint32_t)MULTI_SIG_BOOTLOADER                         << 7)  \
+    | ((uint32_t)MULTI_SIG_CHECK_FOR_BOOTLOADER               << 8)  \
+    | ((uint32_t)MULTI_SIG_INVERT_TELEMETRY                   << 9)  \
+    | ((uint32_t)MULTI_SIG_MULTI_STATUS                       << 10) \
+    | ((uint32_t)MULTI_SIG_MULTI_TELEMETRY                    << 11) \
+    | ((uint32_t)MULTI_SIG_DEBUG_SERIAL                       << 12) \
+    | ((uint32_t)MULTI_SIG_SUB_TYPE                           << 13) )
 // One hex digit of the flags, most significant first (n = 7..0)
 #define MULTI_SIG_HEX(n) ((char)( ((MULTI_SIG_FLAGS >> (4*(n))) & 0xF) < 10      \
     ? '0' + ((MULTI_SIG_FLAGS >> (4*(n))) & 0xF)                                \
